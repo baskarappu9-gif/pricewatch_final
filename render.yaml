@@ -1,0 +1,31 @@
+services:
+  # Python ML Service
+  - type: web
+    name: pricewatch-ml-service
+    env: python
+    rootDir: ml-service
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn app:app"
+    envVars:
+      - key: PORT
+        value: 8000
+        
+  # Node.js Backend API
+  - type: web
+    name: pricewatch-backend
+    env: node
+    rootDir: backend
+    buildCommand: "npm install"
+    startCommand: "npm start"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false # Requires manual entry in Render dashboard
+      - key: ML_SERVICE_URL
+        fromService:
+          type: web
+          name: pricewatch-ml-service
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: CORS_ORIGIN
+        sync: false # Must be set to Vercel URL (e.g., https://pricewatch-eta.vercel.app)
